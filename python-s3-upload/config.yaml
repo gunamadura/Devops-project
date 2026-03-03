@@ -1,0 +1,9 @@
+# Configuration file for upload_to_s3.py
+# Usage: python upload_to_s3.py --config config.yaml
+
+file: "./data/backup.tar.gz"
+bucket: "my-s3-bucket"
+key: "backups/2026/backup.tar.gz"
+profile: "default"
+presigned_url: true
+recursive: false

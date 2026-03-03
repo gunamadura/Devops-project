@@ -1,0 +1,115 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOCKER_IMAGE: ${{ secrets.DOCKER_USERNAME }}/nodejs-cicd-app
+  KUBE_NAMESPACE: default
+
+jobs:
+  # -----------------------------------------------
+  # Job 1: Build & Test
+  # -----------------------------------------------
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: ci-cd-pipeline/app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ci-cd-pipeline/app
+        run: npm ci
+
+      - name: Run tests
+        working-directory: ci-cd-pipeline/app
+        run: npm test
+
+  # -----------------------------------------------
+  # Job 2: Docker Build & Push
+  # -----------------------------------------------
+  docker-build-push:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ci-cd-pipeline/app
+          push: true
+          tags: |
+            ${{ env.DOCKER_IMAGE }}:${{ github.sha }}
+            ${{ env.DOCKER_IMAGE }}:latest
+
+  # -----------------------------------------------
+  # Job 3: Deploy to Kubernetes
+  # -----------------------------------------------
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker-build-push
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure kubectl
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+
+      - name: Update image tag in deployment manifest
+        run: |
+          sed -i "s|image:.*|image: ${{ env.DOCKER_IMAGE }}:${{ github.sha }}|" \
+            ci-cd-pipeline/k8s/deployment.yaml
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f ci-cd-pipeline/k8s/deployment.yaml -n ${{ env.KUBE_NAMESPACE }}
+          kubectl apply -f ci-cd-pipeline/k8s/service.yaml    -n ${{ env.KUBE_NAMESPACE }}
+
+      - name: Verify deployment rollout
+        run: |
+          kubectl rollout status deployment/nodejs-cicd-app \
+            -n ${{ env.KUBE_NAMESPACE }} --timeout=120s
+
+  # -----------------------------------------------
+  # Job 4: Rollback on Failure
+  # -----------------------------------------------
+  rollback:
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: failure()
+    steps:
+      - name: Configure kubectl
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+
+      - name: Rollback deployment
+        run: |
+          echo "⚠️  Deployment failed – rolling back..."
+          kubectl rollout undo deployment/nodejs-cicd-app \
+            -n ${{ env.KUBE_NAMESPACE }}
+          kubectl rollout status deployment/nodejs-cicd-app \
+            -n ${{ env.KUBE_NAMESPACE }} --timeout=120s
+          echo "✅ Rollback complete."

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodejs-cicd-app
+  labels:
+    app: nodejs-cicd-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nodejs-cicd-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: nodejs-cicd-app
+    spec:
+      containers:
+        - name: nodejs-cicd-app
+          image: <DOCKER_USERNAME>/nodejs-cicd-app:latest   # replaced by CI/CD pipeline
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10

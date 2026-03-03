@@ -1,0 +1,26 @@
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl
+
+# Node.js
+ci-cd-pipeline/app/node_modules/
+ci-cd-pipeline/app/package-lock.json
+
+# Python
+kubernetes/app/__pycache__/
+python-s3-upload/__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (keep sample, ignore runtime logs)
+# python-s3-upload/upload.log is tracked as a sample
+.pem

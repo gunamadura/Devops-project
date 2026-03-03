@@ -1,0 +1,14 @@
+2026-02-27 19:30:01,123 | INFO    | Uploading: ./data/report.pdf (2.45 MB) → s3://my-s3-bucket/reports/report.pdf [standard]
+2026-02-27 19:30:03,456 | INFO    | SUCCESS | File: ./data/report.pdf | Size: 2.45 MB | Bucket: my-s3-bucket | Key: reports/report.pdf
+2026-02-27 19:30:03,789 | INFO    | Presigned URL (expires in 3600s): https://my-s3-bucket.s3.amazonaws.com/reports/report.pdf?AWSAccessKeyId=AKIA...&Signature=abc123&Expires=1740700203
+2026-02-27 19:30:03,790 | INFO    | Completed in 2.7s
+2026-02-27 19:31:10,001 | INFO    | Uploading: ./data/database-backup.sql.gz (250.00 MB) → s3://my-s3-bucket/backups/database-backup.sql.gz [multipart]
+2026-02-27 19:33:45,678 | INFO    | SUCCESS | File: ./data/database-backup.sql.gz | Size: 250.00 MB | Bucket: my-s3-bucket | Key: backups/database-backup.sql.gz
+2026-02-27 19:33:45,900 | INFO    | Completed in 155.9s
+2026-02-27 19:35:00,001 | INFO    | Uploading: ./logs/app.log (512.00 KB) → s3://my-s3-bucket/logs/app.log [standard]
+2026-02-27 19:35:01,234 | WARNING | Attempt 1/3 failed for ./logs/app.log: An error occurred (SlowDown) – retrying in 2s
+2026-02-27 19:35:03,567 | INFO    | SUCCESS | File: ./logs/app.log | Size: 512.00 KB | Bucket: my-s3-bucket | Key: logs/app.log
+2026-02-27 19:35:03,568 | INFO    | Completed in 3.6s
+2026-02-27 19:36:00,001 | INFO    | Uploading: ./logs/access.log (1.20 MB) → s3://my-s3-bucket/logs/access.log [standard]
+2026-02-27 19:36:01,500 | INFO    | SUCCESS | File: ./logs/access.log | Size: 1.20 MB | Bucket: my-s3-bucket | Key: logs/access.log
+2026-02-27 19:36:01,501 | INFO    | Directory upload complete: 2 succeeded, 0 failed (1.5s elapsed)
