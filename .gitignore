@@ -6,7 +6,6 @@ terraform/.terraform.lock.hcl
 
 # Node.js
 ci-cd-pipeline/app/node_modules/
-ci-cd-pipeline/app/package-lock.json
 
 # Python
 kubernetes/app/__pycache__/
