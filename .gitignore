@@ -22,4 +22,5 @@ Thumbs.db
 
 # Logs (keep sample, ignore runtime logs)
 # python-s3-upload/upload.log is tracked as a sample
-.pem
+*.pem
+*.pub

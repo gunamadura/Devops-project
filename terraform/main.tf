@@ -23,6 +23,24 @@ resource "aws_security_group" "nginx_sg" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # Kubernetes API (for GitHub Actions to deploy via kubectl)
+  ingress {
+    description = "Allow Kubernetes API"
+    from_port   = 8443
+    to_port     = 8443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # NodePort for Node.js app
+  ingress {
+    description = "Allow NodePort access"
+    from_port   = 30080
+    to_port     = 30080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   # Allow all outbound traffic
   egress {
     from_port   = 0
@@ -50,9 +68,11 @@ resource "aws_instance" "nginx_server" {
     #!/bin/bash
     set -e
 
-    # Update packages and install Nginx
+    # -----------------------------------------------
+    # 1. Update packages and install Nginx
+    # -----------------------------------------------
     yum update -y
-    amazon-linux-extras install nginx1 -y
+    yum install -y nginx
 
     # Create custom webpage
     cat > /usr/share/nginx/html/index.html <<'HTML'
@@ -97,6 +117,33 @@ resource "aws_instance" "nginx_server" {
     # Start and enable Nginx
     systemctl start nginx
     systemctl enable nginx
+
+    # -----------------------------------------------
+    # 2. Install Docker
+    # -----------------------------------------------
+    yum install -y docker
+    systemctl start docker
+    systemctl enable docker
+    usermod -aG docker ec2-user
+
+    # -----------------------------------------------
+    # 3. Install kubectl
+    # -----------------------------------------------
+    curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    install kubectl /usr/local/bin/kubectl
+    rm -f kubectl
+
+    # -----------------------------------------------
+    # 4. Install Minikube
+    # -----------------------------------------------
+    curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+    install minikube-linux-amd64 /usr/local/bin/minikube
+    rm -f minikube-linux-amd64
+
+    # -----------------------------------------------
+    # 5. Start Minikube (as ec2-user, not root)
+    # -----------------------------------------------
+    sudo -u ec2-user bash -c 'minikube start --cpus=2 --memory=3072 --driver=docker'
   EOF
 
   tags = {
