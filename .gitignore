@@ -7,6 +7,9 @@ terraform/.terraform.lock.hcl
 # Node.js
 ci-cd-pipeline/app/node_modules/
 
+# Minikube binary
+kubernetes/minikube-linux-amd64
+
 # Python
 kubernetes/app/__pycache__/
 python-s3-upload/__pycache__/
